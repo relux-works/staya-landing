@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 430" role="img" aria-labelledby="title">
+<title id="title">Two communities share an open trail through a mountain valley</title>
+<defs>
+ <pattern id="grid" width="43" height="43" patternUnits="userSpaceOnUse"><path d="M43 0H0V43" fill="none" stroke="#598278" stroke-opacity=".16" stroke-width=".8"/></pattern>
+ <path id="ridge" d="M-80 180C72 123 62 35 175 19S318 71 350 24S501-10 625 33"/>
+ <path id="south" d="M-50 427C51 339 127 425 217 372S305 399 370 351S479 265 618 300"/>
+ <g id="tree"><path d="M0-28l-10 19h6l-10 15H14L4-9h6z" fill="#183f35"/><path d="M0 3v9" stroke="#183f35" stroke-width="3"/></g>
+ <g id="marker"><circle r="21" fill="#fcfaf3" stroke="#1b4338" stroke-width="2"/><circle r="8" fill="#d25d36"/></g>
+</defs>
+<rect x="0" y="0" width="570" height="430" fill="#e4ecdd"/>
+<path d="M-12 131C115 74 150 19 223 37S351 112 409 64S502 10 605 24V-8H-12Z" fill="#becfb8"/>
+<path d="M0 350C78 372 118 321 189 348S285 357 331 317S446 223 570 257V430H0Z" fill="#b4d0b2"/>
+<g fill="none" stroke="#7ca086" stroke-width="1.15" opacity=".73">
+ <use href="#ridge"/><use href="#ridge" y="14"/><use href="#ridge" y="28"/><use href="#ridge" y="42"/><use href="#ridge" y="56"/><use href="#ridge" y="70"/><use href="#ridge" y="84"/>
+ <use href="#south"/><use href="#south" y="14"/><use href="#south" y="28"/><use href="#south" y="42"/><use href="#south" y="56"/><use href="#south" y="70"/><use href="#south" y="84"/>
+</g>
+<path d="M75-20C5 79 192 106 139 189S170 239 169 313S178 363 149 455" stroke="#83b5b3" stroke-width="16" fill="none"/>
+<rect width="570" height="430" fill="url(#grid)"/>
+<path id="trail" d="M96 297C98 248 247 289 223 329S312 358 365 289S251 229 272 167S391 208 459 116" stroke="#f9f5e8" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M96 297C98 248 247 289 223 329S312 358 365 289S251 229 272 167S391 208 459 116" stroke="#cf5532" stroke-width="3.2" fill="none" stroke-dasharray="6 7" stroke-linecap="round"/>
+<use href="#marker" x="96" y="297"/><use href="#marker" x="459" y="116"/>
+<g fill="#193a31" font-family="Arial,sans-serif" font-size="17" font-weight="bold" text-anchor="middle">
+ <rect x="44" y="328" width="106" height="33" rx="16" fill="#fffcf4"/><text x="97" y="350">Yerevan</text>
+ <rect x="412" y="53" width="94" height="33" rx="16" fill="#fffcf4"/><text x="459" y="75">Tbilisi</text>
+</g>
+<use href="#tree" x="66" y="204"/><use href="#tree" x="99" y="215"/><use href="#tree" x="88" y="180"/>
+<use href="#tree" x="423" y="296"/><use href="#tree" x="449" y="277"/><use href="#tree" x="475" y="301"/>
+<g transform="translate(265 205) rotate(-14)">
+ <path d="M0-61c37 0 60 28 60 59 0 41-53 77-60 84-6-7-60-43-60-84 0-31 23-59 60-59" fill="#173d32" stroke="#fdfaf0" stroke-width="5"/>
+ <g fill="#f8e29d"><ellipse cx="-26" cy="-7" rx="7" ry="10" transform="rotate(-18 -26 -7)"/><ellipse cx="-9.5" cy="-22" rx="8" ry="11"/><ellipse cx="10" cy="-22" rx="8" ry="11"/><ellipse cx="26" cy="-7" rx="7" ry="10" transform="rotate(18 26 -7)"/>
+ <path d="M-20 9Q0-22 20 9C32 24 20 34 5 28Q0 26-5 28C-20 34-32 24-20 9"/></g>
+</g>
+<g transform="translate(513 367)" fill="#214838"><path d="M0-25l9 39-9-7-9 7Z"/><text x="0" y="-32" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold">N</text></g>
+</svg>

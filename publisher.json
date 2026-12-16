@@ -1,0 +1,14 @@
+{
+  "spec": {
+    "repository": "relux-works/staya-spec",
+    "commit": "96ce4a1e634c60ebf404bef43e4de0c9ad5e36ad",
+    "version": "0.1.0-draft.1"
+  },
+  "focus": {
+    "repository": "relux-works/relux-ui-webkit",
+    "commit": "39a800b1eac713d683da54ebb8f193654b4f4155",
+    "file": "pkg/webkit/assets/focus.js",
+    "sha256": "98998fd02f581cf7a8f265790e96bf5126e129e89539b0fc81945a96d7f7ef14"
+  },
+  "releases": []
+}
