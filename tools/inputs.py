@@ -41,3 +41,7 @@ if __name__ == "__main__":
     base.mkdir(parents=True, exist_ok=True)
     prepare(base / "spec", CONFIG["spec"])
     prepare(base / "ui", CONFIG["focus"])
+    for index, prior in enumerate(CONFIG["previous_previews"]):
+        if prior["repository"] != CONFIG["spec"]["repository"]:
+            raise ValueError("preview repository mismatch")
+        prepare(base / f"previous-{index}", prior)

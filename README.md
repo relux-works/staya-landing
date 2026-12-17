@@ -9,6 +9,7 @@ The source of protocol text, schemas and vectors is `staya-spec`. This repositor
 - `/` is the public introduction. The technical reader lives at `/spec/`.
 - `/spec/index.json` is the entry point for agents. Resolve paths relative to the file that declares them. `stable` is null until a stable tagged release is explicitly published.
 - `/previews/{commit}/` contains a commit preview. Each entry identifies its actual source revision and the digest of the generated manifest.
+- `previous_previews` preserves earlier sources and their exact manifest digests, separately from tagged releases. The input resolver stores them under `build/inputs/previous-0` and subsequent numbered directories.
 - `/releases/{tag}/` serves only reviewed, pinned release content. An empty release list is valid. A product redesign must retain these paths.
 - `/llms.txt` helps discover the current index. Public specification paths and live operator API endpoints have separate owners.
 

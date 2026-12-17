@@ -30,6 +30,15 @@ jobs:
           current = json.load(open("publisher.json"))["releases"]
           if not all(r in current for r in before):
               raise SystemExit("An existing release pin was removed or edited")
+          old = json.load(open(sys.argv[1]))
+          new = json.load(open("publisher.json"))
+          history = new["previous_previews"]
+          if any(p not in history for p in old.get("previous_previews", [])):
+              raise SystemExit("An earlier preview pin changed")
+          if old["spec"] != new["spec"] and not any(
+              all(item.get(k) == v for k, v in old["spec"].items()) for item in history
+          ):
+              raise SystemExit("The previous default preview must stay addressable")
           PY
           fi
       - name: Fetch pinned public inputs
@@ -40,7 +49,7 @@ jobs:
           python tools/build.py build/inputs build/site
           python tools/check.py build/site
           cp -r build/site build/negative
-          echo edited >> build/negative/previews/*/spec.md
+          echo edited >> "build/negative/previews/$(jq -r .spec.commit publisher.json)/spec.md"
           if python tools/check.py build/negative 2> "$RUNNER_TEMP/expected.txt"; then
             echo "Changed specification was accepted"
             exit 1

@@ -65,10 +65,23 @@ def release(record, out):
     return {**record, "manifest": f"../releases/{tag}/manifest.json", "status": doc["status"]}
 
 
+def build_preview(source: Path, info: dict, out: Path):
+    verify(source, info)
+    rev = info["commit"]
+    dst = out / "previews" / rev
+    subprocess.run([sys.executable, "-B", source / "tools/staya.py", "build",
+                    "--out", dst, "--revision", rev], check=True)
+    validate(dst, rev, info["version"])
+    digest = sha(dst / "manifest.json")
+    if "manifest_sha256" in info and digest != info["manifest_sha256"]:
+        raise ValueError("historical preview manifest changed")
+    return {"revision": rev, "version": info["version"], "status": "preview",
+            "manifest": f"../previews/{rev}/manifest.json", "manifest_sha256": digest}
+
+
 def publish(base: Path, out: Path):
     spec = CONFIG["spec"]
     ui = CONFIG["focus"]
-    verify(base / "spec", spec)
     verify(base / "ui", ui)
     focus = base / "ui" / ui["file"]
     if sha(focus) != ui["sha256"]:
@@ -79,18 +92,15 @@ def publish(base: Path, out: Path):
     shutil.copytree(ROOT / "assets", out / "assets")
     shutil.copyfile(focus, out / "assets/focus.js")
     (out / ".nojekyll").touch()
-    rev = spec["commit"]
-    dst = out / "previews" / rev
-    subprocess.run([sys.executable, "-B", base / "spec/tools/staya.py", "build",
-                    "--out", dst, "--revision", rev], check=True)
-    validate(dst, rev, spec["version"])
-    preview = {"revision": rev, "version": spec["version"], "status": "preview",
-               "manifest": f"../previews/{rev}/manifest.json", "manifest_sha256": sha(dst / "manifest.json")}
+    preview = build_preview(base / "spec", spec, out)
+    dst = out / "previews" / preview["revision"]
+    previous = [build_preview(base / f"previous-{i}", item, out)
+                for i, item in enumerate(CONFIG["previous_previews"])]
     releases = [release(item, out) for item in CONFIG["releases"]]
     stable = max((item for item in releases if re.fullmatch(r"v\d+\.\d+\.\d+", item["tag"])),
                  key=lambda x: tuple(map(int, x["tag"][1:].split("."))), default=None)
     index = {"format": "staya-index/1", "language": "en", "stable": stable,
-             "preview": preview, "releases": releases}
+             "preview": preview, "previous_previews": previous, "releases": releases}
     (out / "spec").mkdir()
     (out / "spec/index.json").write_text(json.dumps(index, indent=2) + "\n")
     return dst, index

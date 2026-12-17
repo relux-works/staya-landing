@@ -1,9 +1,17 @@
 {
   "spec": {
     "repository": "relux-works/staya-spec",
-    "commit": "96ce4a1e634c60ebf404bef43e4de0c9ad5e36ad",
-    "version": "0.1.0-draft.1"
+    "commit": "5d4ab477066bdffa279f3b84aa8aa280fe525726",
+    "version": "0.1.0-draft.2"
   },
+  "previous_previews": [
+    {
+      "repository": "relux-works/staya-spec",
+      "commit": "96ce4a1e634c60ebf404bef43e4de0c9ad5e36ad",
+      "version": "0.1.0-draft.1",
+      "manifest_sha256": "6dfe08382e271d339bab97a3827a7a30d5b1a9dc809157e386b523bf1e5a8b7f"
+    }
+  ],
   "focus": {
     "repository": "relux-works/relux-ui-webkit",
     "commit": "39a800b1eac713d683da54ebb8f193654b4f4155",

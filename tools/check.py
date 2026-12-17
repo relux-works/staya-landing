@@ -61,7 +61,10 @@ def check(out):
     preview = index["preview"]
     if index["language"] != "en" or preview["revision"] != CONFIG["spec"]["commit"]:
         raise ValueError("preview does not match pin")
-    for channel in [preview, *index["releases"]]:
+    history = [(p["revision"], p["version"], p["manifest_sha256"]) for p in index["previous_previews"]]
+    if history != [(p["commit"], p["version"], p["manifest_sha256"]) for p in CONFIG["previous_previews"]]:
+        raise ValueError("historical pin mismatch")
+    for channel in [preview, *index["previous_previews"], *index["releases"]]:
         path = (out / "spec" / channel["manifest"]).resolve()
         if not path.is_relative_to(out) or sha(path) != channel["manifest_sha256"]:
             raise ValueError("manifest pin mismatch")
@@ -79,7 +82,8 @@ def check(out):
         if item["chapter"] not in by_id or item["id"] not in docs[source].ids or item["id"] in rule_ids:
             raise ValueError(f"invalid rule link: {item}")
         rule_ids.add(item["id"])
-    if not {"STY-VIEW-001", "STY-VIEW-005", "STY-SHARE-001", "STY-SHARE-005"} <= rule_ids:
+    if not {"STY-VIEW-001", "STY-VIEW-005", "STY-SHARE-001", "STY-SHARE-005",
+            "STY-STREAM-001", "STY-STREAM-013"} <= rule_ids:
         raise ValueError("missing view or disclosure contract")
     print(f"Verified {len(docs)} HTML files, {count} local links, {len(rule_ids)} rule anchors and all declared digests.")
 

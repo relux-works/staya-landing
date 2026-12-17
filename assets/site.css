@@ -58,6 +58,8 @@ footer{background:var(--ink);color:white;font-size:14px}
 .guide h2{margin-top:44px;font-size:34px}
 .guide .lead{border-left:3px solid #dc764e;padding-left:18px}
 .guide{line-height:1.68;overflow-wrap:anywhere}
+.guide pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e8ede5;padding:16px;border-radius:8px}
+.guide pre code{padding:0;background:transparent}
 li{margin:10px 0}
 ul,ol{padding-left:1.35em}
 .resources{margin-top:48px}

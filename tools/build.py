@@ -130,6 +130,10 @@ def build(base, out):
         page(out, f"spec/{key}/", c["title"], contents)
     versions = intro("Release catalog","Versions","Each preview identifies its source commit. Stable and draft releases are selected independently.")
     versions += direct(pin+"manifest.json",version+" · commit preview",rev)
+    versions += '<h2>Earlier previews</h2>'
+    for item in catalog["previous_previews"]:
+        versions += direct("@ROOT@previews/"+item["revision"]+"/manifest.json",
+                           item["version"]+" · archived preview", item["revision"])
     versions += '<h2>Tagged releases</h2>'
     if not catalog["releases"]:
         versions += '<p>No tagged releases have been published here yet.</p>'
@@ -147,17 +151,20 @@ def build(base, out):
 Keep operator discovery separate. The API of a live community is advertised by that community. This site publishes protocol artifacts.""",
           [("@ROOT@spec/index.json","Version index · JSON"),(pin+"manifest.json","Preview manifest",preview["manifest_sha256"]),
            (pin+"spec.md","Complete Markdown"),(pin+"rules.ndjson","Requirement index · NDJSON"),
-           (pin+"spec-graph.json","Dependency graph · JSON"),(pin+"SHA256SUMS","SHA-256 checksums")])
+           (pin+"spec-graph.json","Dependency graph · JSON"),(pin+"vectors/streams.json","Public stream examples"),
+           (pin+"SHA256SUMS","SHA-256 checksums")])
     guide(out,"developers/","Independent clients","Build from public contracts",
           "Choose a reader, client, relay, archive, operator or issuer profile. Check your supported behavior against pinned examples.",
           """## First integration
 
-Decode a synthetic collar, verify a direct disclosure and combine two independently filtered feeds. Exercise both allowed and refused results. The source repository includes the local runner and field scenarios.
+Follow two rooms called walks, one in Vake and one in Arabkir. Read a second page, keep the permitted copy of a mirrored note and retry one destination. Use the signed examples to check your own reader.
 
 ## Current scope
 
-The API catalog describes routing and selected envelopes. Verify the separate issuer and chain evidence required by your capability. Test vectors are synthetic.""",
-          [(pin+"openapi.json","OpenAPI 3.1"),(pin+"conformance.md","Conformance classes"),
+The API catalog includes closed bootstrap, page and error shapes. Operator appointments and chain observations in the examples are synthetic. Verify live authority independently.""",
+          [("@ROOT@spec/streams/","Public streams across operators"),(pin+"vectors/streams.json","Vake and Arabkir · examples"),
+           ("https://github.com/relux-works/staya","Reference architecture and development lab"),
+           (pin+"openapi.json","OpenAPI 3.1"),(pin+"conformance.md","Conformance classes"),
            (pin+f"staya-spec-v{version}.zip","Download the source bundle"),(pin+"vectors/FIELD.md","Field qualification")]
           +[(pin+str(p.relative_to(package)),p.name,"JSON Schema") for p in sorted((package/"schemas").glob("*.json"))]
           +[(pin+str(p.relative_to(package)),p.name,"Interoperability example") for p in sorted((package/"vectors").glob("*.json"))])
