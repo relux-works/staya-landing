@@ -113,3 +113,20 @@ button:hover{background:var(--light)}
  .guide h2{font-size:29px}.row small{font-size:14px}
  .detail{scroll-margin-top:20px}
 }
+
+.tally{margin:2em 0 2.4em;padding:clamp(18px,4vw,36px);border-radius:14px;background:#eef2e7;color:var(--ink);font-variant-numeric:tabular-nums}
+.tally .eyebrow{margin:0}
+.tally .total{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5em;margin:1em 0 0}
+.tally output{font:clamp(43px,8vw,66px)/1.1 var(--serif)}
+.tally input{padding:0;accent-color:var(--ink);background:none;cursor:pointer}
+.tally .scenarios,.tally .weights,.tally .proportion{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.tally button{background:transparent;padding:7px 12px;min-height:40px;font-size:14px}
+.tally button:hover{background:white}
+.tally .weights,.tally .proportion{margin-top:1.35em}
+.tally .weights label{flex:1 1 152px;font-size:15px}
+.tally .proportion{justify-content:space-between}
+.rail{position:relative;height:12px;background:#ccd9c8;border-radius:3px;margin:7px 0}
+.rail i{display:block;height:100%;background:#0c7257;border-radius:3px}
+.rail::after{content:"";position:absolute;top:-4px;bottom:-4px;left:calc(200% / 3);width:2px;background:#72290b;box-shadow:0 0 0 1px #faf9f3}
+.tally #decision{margin:1.2em 0 .7em;border-top:1px solid #afc3b7;padding-top:1em;font-weight:600}
+.tally small{display:block;line-height:1.45}

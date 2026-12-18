@@ -48,6 +48,7 @@ jobs:
         run: |
           python tools/build.py build/inputs build/site
           python tools/check.py build/site
+          node tools/check_tally.mjs build/inputs/spec/vectors/governance.json
           cp -r build/site build/negative
           echo edited >> "build/negative/previews/$(jq -r .spec.commit publisher.json)/spec.md"
           if python tools/check.py build/negative 2> "$RUNNER_TEMP/expected.txt"; then

@@ -22,13 +22,13 @@ BRAND = """<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
 <path d="M13 22Q20 11 27 22C31 29 24 28 20 26 16 28 9 29 13 22"/></g></svg>"""
 
 
-def page(out, path, title, content, *, script=False):
+def page(out, path, title, content, *, script=None):
     prefix = "../" * path.count("/") or "./"
     target = out / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     links = "".join(f'<a href="{prefix}{url}"' + (' aria-current="page"' if url == path else '') +
                     f'>{label}</a>' for label, url in NAV)
-    extra = f'<script type="module" src="{prefix}assets/reader.js"></script>' if script else ""
+    extra = f'<script type="module" src="{prefix}assets/{script}"></script>' if script else ""
     target.write_text(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -64,6 +64,71 @@ def guide(out, path, label, title, paragraph, body, links):
     page(out, path, title, content)
 
 
+def governance(out, pin):
+    content = '<article class="guide">' + intro(
+        "Community governance · Draft proposal", "Who holds the keys?",
+        "Imagine Vake wants to replace one of five council members. What can 7,000 supporters decide, "
+        "and what would it take to move the name?"
+    )
+    content += """<p>Before the dispute, Vake fixed a roll of 10,000 eligible people. Everyone votes.
+    A protected motion needs two thirds of the whole roll in both counts. One gives everyone the same say.
+    The other adds capped credit for tenure and independently verified contributions.</p>
+    <section class="tally" id="vake" aria-labelledby="example-title">
+      <p class="eyebrow" id="example-title">Vake · Illustrative first vote</p>
+      <p class="total"><output id="in-favor" for="seats">7,000</output> <label for="seats">in favor</label></p>
+      <div id="adjust" hidden>
+        <input type="range" id="seats" min="0" max="10000" step="1" value="7000">
+        <div class="scenarios"><button type="button" data-seats="5000">Even split</button>
+        <button type="button" data-seats="7000">Vake example</button>
+        <button type="button" data-seats="8000">8,000 in favor</button></div>
+        <div class="weights">
+          <label>Points per yes vote<select id="for-weight"><option selected>100</option><option>150</option><option>200</option></select></label>
+          <label>Points per no vote<select id="against-weight"><option>100</option><option>150</option><option selected>200</option></select></label>
+        </div>
+      </div>
+      <div class="proportion"><span>People</span><strong id="people-value">70%</strong></div>
+      <div class="rail" aria-hidden="true"><i id="people-bar" style="width:70%"></i></div>
+      <small id="people-counts">7,000 / 10,000</small>
+      <div class="proportion"><span>Weighted points</span><strong id="weight-value">53.85%</strong></div>
+      <div class="rail" aria-hidden="true"><i id="weight-bar" style="width:53.84615385%"></i></div>
+      <small id="weight-counts">700,000 / 1,300,000</small>
+      <p id="decision" role="status">A second vote is required. Support reaches two thirds by people only.
+      The same electorate can confirm after 4,320 blocks.</p>
+      <small>The line marks two thirds. The example starts with 100 points per yes and 200 per no.
+      Ratios are rounded for display. No ballot is submitted.</small>
+    </section>"""
+    content += MD.render("""### Why a second vote?
+
+The example charter allows reconfirmation. If only the equal count passes, the same people can vote again on the same proposal after a delay. At least two thirds of all eligible people must vote in favor again. Both turnout checks, independent review and any other required chambers still apply. A community without that rule must satisfy both approval thresholds.
+
+### A vote still needs signatures
+
+The outgoing council controls the name with three of five keys. Three remaining signers can authorize the exact new script without the departing officer. The new controller must also accept its role. Verify the recovery policy, membership seals and grant authority independently. If the required signers refuse, the name stays put.
+
+### Can people leave together?
+
+Anyone can start a separate community. Members can bring permitted public posts, replies and decisions with their original signatures and context. Each person chooses whether to join. An archive with 7,000 supporters starts with zero inherited members. The original name, private conversations and old permissions stay outside the transfer.
+
+### Read the proposal""")
+    for path, label, summary in [
+        ("governance", "Charters and authority", "Ratification, control of the name and replacement of signers"),
+        ("rolls", "Members and recovery", "Public consent, personal proof and encrypted registry backups"),
+        ("elections", "Voting rules", "Eligibility, bounded weight, quorum and a second poll"),
+        ("recourse", "Publication and appeals", "Reports, archive promises and alternative routes"),
+        ("succession", "Independent exit", "New registration, history, gaps and explicit re-enrollment"),
+    ]:
+        content += direct("@ROOT@spec/" + path + "/", label, summary)
+    content += direct(pin + "vectors/governance.json", "Reproduce the decisions", "Synthetic inputs and expected outcomes")
+    content += direct(pin + "vectors/FIELD.md", "Field exercises", "Checks required before a deployment claim")
+    content += MD.render("""## Review a change
+
+The Staya specification and website are published independently. Propose protocol changes in the specification repository. Include the affected implementation classes, compatibility considerations and examples of acceptance and refusal.""")
+    for path, label in [(REPO, "Specification repository"), (pin + "governance.md", "Editorial governance"),
+                        (pin + "dependencies.md", "Dependency status"), (pin + "license.md", "Specification license")]:
+        content += direct(path, label)
+    page(out, "governance/", "Community governance", content + "</article>", script="tally.mjs")
+
+
 def build(base, out):
     package, catalog = publish(base, out)
     preview = catalog["preview"]
@@ -97,6 +162,7 @@ def build(base, out):
 <div>{direct("spec/","Browse chapters and rules","Search by keyword or requirement ID")}
 {direct("developers/","Get the schema and vectors","OpenAPI, JSON Schema, synthetic signed examples")}
 {direct("operators/","Run a community","Relay admission, archives and accountability")}
+{direct("governance/","Who holds the keys?","Try the Vake vote and trace a council change")}
 {direct("communities/","Explore the pilot design","Georgia and Armenia")}
 {direct("find/","How a rescue tag works","Read the public contact flow")}</div></section>"""
     page(out, "", "Open protocol for pet communities", hero)
@@ -116,7 +182,7 @@ def build(base, out):
         explorer += f'<a class="chapter" data-node="{key}" href="{churl(key)}"><span>{i:02}</span>{escape(c["title"])}</a>'
     explorer += '</div><div class="detail" id="detail"><h2>Requirements</h2><p>Open a chapter for definitions and the full text.</p>'
     explorer += direct(pin+"rules.ndjson","Download all rules") + direct(pin+"spec-graph.json","Download chapter graph") + '</div></div>'
-    page(out, "spec/", "Protocol explorer", explorer, script=True)
+    page(out, "spec/", "Protocol explorer", explorer, script="reader.js")
     for i,c in enumerate(chapters):
         key = c["id"]
         body = MD.render((package / c["file"]).read_text())
@@ -154,7 +220,7 @@ Keep operator discovery separate. The API of a live community is advertised by t
            (pin+"spec-graph.json","Dependency graph · JSON"),(pin+"vectors/streams.json","Public stream examples"),
            (pin+"SHA256SUMS","SHA-256 checksums")])
     guide(out,"developers/","Independent clients","Build from public contracts",
-          "Choose a reader, client, relay, archive, operator or issuer profile. Check your supported behavior against pinned examples.",
+          "Choose a reader, client, relay, archive, operator, community or issuer profile. Check your supported behavior against pinned examples.",
           """## First integration
 
 Follow two rooms called walks, one in Vake and one in Arabkir. Read a second page, keep the permitted copy of a mirrored note and retry one destination. Use the signed examples to check your own reader.
@@ -190,7 +256,8 @@ Tbilisi and Batumi participate under a Georgian organization. Vake is a district
 Yerevan and Gyumri participate under an Armenian organization. Arabkir is a district of Yerevan.
 
 Each community can select operators, recognize partner memberships and issue its own local permissions. These are design examples, not a live directory.""",
-          [(churl("clients"),"One client, multiple communities"),(churl("communities"),"Check the hierarchy")])
+          [(churl("clients"),"One client, multiple communities"),(churl("communities"),"Check the hierarchy"),
+           ("@ROOT@governance/", "Try a council change in Vake")])
     guide(out,"find/","Public rescue flow","Reading a pet tag",
           "A compatible collar opens the viewer named on the physical tag. Its printed QR can use a different operator.",
           """The viewer checks the exact registered pet and its current public contact before sharing a private report. Scanning alone never publishes a sighting. A finder chooses whether to share a location.
@@ -201,9 +268,7 @@ This site documents the protocol. A live rescue contact is provided through the 
           "Public archives, members-only rooms, direct messages and holder-only records have different audiences.",
           """A family can present one selected care sheet to a walker directly. The same mechanism supports private payee details. A service answering future requests needs separate authority. Ending that access stops future use and cannot erase a copy already delivered.""",
           [(churl("disclosure"),"Private disclosure"),(churl("messaging"),"Messaging")])
-    guide(out,"governance/","Participate","Review a change","The Staya specification and website are published independently.",
-          "Propose protocol changes in the specification repository. Include the affected implementation classes, compatibility considerations and examples of acceptance and refusal.",
-          [(REPO,"Specification repository"),(pin+"governance.md","Governance"),(pin+"dependencies.md","Dependency status"),(pin+"license.md","Specification license")])
+    governance(out, pin)
     (out / "llms.txt").write_text("# Staya Protocol\n\n- [Version index](spec/index.json)\n- [Agent instructions](spec/agents/)\n- [English preview](previews/"+rev+"/spec.md)\n")
     origin = "https://relux-works.github.io/staya-landing/"
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

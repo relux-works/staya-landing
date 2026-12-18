@@ -59,7 +59,9 @@ def check(out):
             count += 1
     index = json.loads((out / "spec/index.json").read_bytes())
     preview = index["preview"]
-    if index["language"] != "en" or preview["revision"] != CONFIG["spec"]["commit"]:
+    if (index["language"] != "en" or preview["revision"] != CONFIG["spec"]["commit"]
+            or preview["manifest_sha256"] != CONFIG["spec"]["manifest_sha256"]
+            or preview["version"] != CONFIG["spec"]["version"]):
         raise ValueError("preview does not match pin")
     history = [(p["revision"], p["version"], p["manifest_sha256"]) for p in index["previous_previews"]]
     if history != [(p["commit"], p["version"], p["manifest_sha256"]) for p in CONFIG["previous_previews"]]:
@@ -70,6 +72,8 @@ def check(out):
             raise ValueError("manifest pin mismatch")
         version = channel["tag"][1:] if "tag" in channel else channel["version"]
         validate(path.parent, channel["revision"], version)
+    if not index["releases"] and index["stable"] is not None:
+        raise ValueError("only tagged releases can be stable")
     if index["stable"] and (index["stable"] not in index["releases"] or index["stable"]["status"] != "stable"):
         raise ValueError("invalid stable channel")
     bundle = out / "previews" / preview["revision"]
@@ -83,8 +87,18 @@ def check(out):
             raise ValueError(f"invalid rule link: {item}")
         rule_ids.add(item["id"])
     if not {"STY-VIEW-001", "STY-VIEW-005", "STY-SHARE-001", "STY-SHARE-005",
-            "STY-STREAM-001", "STY-STREAM-013"} <= rule_ids:
-        raise ValueError("missing view or disclosure contract")
+            "STY-STREAM-001", "STY-STREAM-013", "STY-GOV-014", "STY-ROLL-010", "STY-VOTE-015",
+            "STY-VOICE-008", "STY-EXIT-010"} <= rule_ids:
+        raise ValueError("missing reader contract")
+    # The worked example needs its static explanation, controls and all five normative chapters.
+    example = docs[out / "governance/index.html"]
+    if not {"vake", "adjust", "seats", "in-favor", "for-weight", "against-weight", "people-bar",
+            "people-counts", "people-value", "weight-bar", "weight-counts", "weight-value", "decision"} <= example.ids:
+        raise ValueError("incomplete governance example")
+    if not {"../spec/" + name + "/" for name in graph["classes"]["community"]} <= set(example.refs):
+        raise ValueError("missing governance chapter")
+    if "../assets/tally.mjs" not in example.refs:
+        raise ValueError("missing election illustration")
     print(f"Verified {len(docs)} HTML files, {count} local links, {len(rule_ids)} rule anchors and all declared digests.")
 
 
